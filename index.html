@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive portfolio of Michaela Valiquette - HCI Researcher, Privacy & Security Design Specialist, and Chief Business Officer at Studio Q Design Inc.">
+    <meta name="author" content="Michaela Valiquette">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
+    <title>Michaela Valiquette - HCI Researcher & Design Leader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Dot grid background pattern */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle, #ddd 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.5;
+            z-index: 0;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            position: relative;
+            z-index: 1;
+            border: 2px solid #e0e0e0;
+            background-image: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 1px,
+                    rgba(0, 0, 0, 0.02) 1px,
+                    rgba(0, 0, 0, 0.02) 2px
+                );
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) rotate(-0.5deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+
+        .chat-header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Privacy lock indicator */
+        .chat-header::before {
+            content: '🔒';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        .chat-header::after {
+            content: 'Secure Connection';
+            position: absolute;
+            top: 18px;
+            left: 45px;
+            font-size: 11px;
+            opacity: 0.7;
+            font-weight: 500;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+            background-image: 
+                linear-gradient(90deg, #f0f0f0 1px, transparent 1px),
+                linear-gradient(#f0f0f0 1px, transparent 1px);
+            background-size: 50px 50px;
+            position: relative;
+        }
+
+        /* Research notebook margin line */
+        .chat-messages::before {
+            content: '';
+            position: absolute;
+            left: 80px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #ffcccc;
+            opacity: 0.5;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message.assistant {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 35px;
+            height: 35px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-content {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            position: relative;
+        }
+
+        .message.assistant .message-content {
+            transition: all 0.2s ease;
+        }
+
+        .message.assistant .message-content:hover {
+            transform: translateX(3px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Annotation-style highlight effect */
+        .message.assistant .message-content::before {
+            content: '';
+            position: absolute;
+            left: -3px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: #3498db;
+            opacity: 0.5;
+            transition: all 0.2s ease;
+        }
+
+        .message.assistant .message-content:hover::before {
+            width: 5px;
+            left: -5px;
+            opacity: 0.8;
+        }
+
+        .message.user .message-content {
+            background: #2c3e50;
+            color: white;
+            border: none;
+        }
+
+        .suggested-questions {
+            padding: 15px 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            position: relative;
+        }
+
+        /* Research note style */
+        .suggested-questions::before {
+            content: '📌 Research Topics:';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: white;
+            padding: 0 8px;
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .suggested-questions h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            background: #fff;
+            border: 1px solid #3498db;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            color: #2c3e50;
+        }
+
+        /* Highlight effect on chips */
+        .chip::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(45deg, #3498db, #2c3e50);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .chip:hover::before {
+            opacity: 1;
+        }
+
+        .chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+
+        .input-field:focus {
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .send-button {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-button::before {
+            content: '🔐';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .send-button:hover::before {
+            right: 8px;
+            opacity: 0.5;
+        }
+
+        .send-button:hover {
+            background: #34495e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .send-button:active {
+            transform: translateY(0);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #3498db;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Additional research notebook elements */
+        .message-content p {
+            line-height: 1.6;
+        }
+
+        .message-content strong {
+            color: #2c3e50;
+            background: linear-gradient(to bottom, transparent 60%, #fff59d 60%);
+            padding: 0 2px;
+        }
+
+        /* Privacy badge */
+        .privacy-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2c3e50;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            transform: rotate(-2deg);
+            transition: transform 0.2s ease;
+        }
+
+        .privacy-badge:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+
+        @media (max-width: 600px) {
+            body::before {
+                background-size: 15px 15px;
+            }
+
+            .chat-container {
+                height: 100vh;
+                max-width: 100%;
+                border-radius: 0;
+                border: none;
+            }
+
+            .chat-header::before,
+            .chat-header::after {
+                display: none;
+            }
+
+            .chat-messages::before {
+                left: 60px;
+            }
+
+            .message-content {
+                max-width: 90%;
+            }
+
+            .suggestion-chips {
+                gap: 6px;
+            }
+
+            .chip {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            .privacy-badge {
+                bottom: 10px;
+                right: 10px;
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>👋 Michaela's Portfolio Assistant</h1>
+            <p>Ask me anything about my experience in HCI, design, and business!</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message assistant">
+                <div class="avatar">🔬</div>
+                <div class="message-content">
+                    <p>Welcome! I'm here to help you learn more about <strong>Michaela Valiquette</strong>. Feel free to ask me about her experience in design leadership, HCI research, privacy & security focus, or what makes her a great fit for your team!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="avatar">🔬</div>
+            <div style="display: flex; gap: 3px;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="suggested-questions">
+            <h3>Click a topic to explore:</h3>
+            <div class="suggestion-chips">
+                <div class="chip" onclick="askQuestion('What kind of roles are you looking for?')">What roles interest you?</div>
+                <div class="chip" onclick="askQuestion('Tell me about Studio Q Design')">About Studio Q</div>
+                <div class="chip" onclick="askQuestion('What is your research focus?')">HCI Research</div>
+                <div class="chip" onclick="askQuestion('Why are you interested in privacy and security?')">Privacy & Security</div>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <form class="input-form" onsubmit="handleSubmit(event)">
+                <input type="text" class="input-field" id="userInput" placeholder="Ask your research question..." autocomplete="off">
+                <button type="submit" class="send-button">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="privacy-badge">
+        🔒 Privacy-First Design
+    </div>
+
+    <script>
+        // Interactive Portfolio Assistant for Michaela Valiquette
+        const responses = {
+            // Target roles and interests
+            "roles": {
+                keywords: ["role", "position", "job", "looking for", "target", "opportunities", "career"],
+                response: "I'm actively seeking positions that blend my expertise in HCI, business strategy, and design leadership. I'm particularly interested in roles such as UX Research Lead, Product Strategy Manager, Design Operations Director, or Privacy & Security Design Specialist. My ideal opportunity would be at innovative companies focused on human-centered design, privacy-conscious technology, or mission-driven organizations where I can leverage both my business acumen and HCI research skills to create impactful, ethical digital experiences."
+            },
+
+            // Projects
+            "projects": {
+                keywords: ["project", "portfolio", "work", "built", "created", "developed", "studio q"],
+                response: "Here are my key projects and achievements:\n\n1. **Studio Q Design Inc.** - Co-founded and serve as Chief Business Officer of this Canadian design agency. We specialize in human-centered experiences that drive sustainable business outcomes through branding, marketing, platform design, and development.\n\n2. **Privacy & Security Research** - Currently conducting Master's research at Carleton University focused on privacy and security in design, exploring how to create more transparent and user-friendly privacy experiences.\n\n3. **Client Projects at Studio Q** - Led research and development for multiple client engagements, working closely with visionary leaders to understand their industries, goals, and challenges while delivering purpose-driven solutions.\n\n4. **Safe Interactions Lab Projects** - Worked as a research assistant with Professor Leah Zhang-Kennedy at the University of Waterloo on several privacy and security focused projects.\n\nWould you like to hear more details about any specific project or my research?"
+            },
+
+            // Technical skills
+            "skills": {
+                keywords: ["skill", "technical", "technology", "stack", "programming", "tools", "expertise"],
+                response: "My skillset bridges business, design, and research:\n\n**Research & Strategy:** User Research, Qualitative & Quantitative Methods, Privacy & Security Design, HCI Research Methods, Interdisciplinary Research\n\n**Business & Leadership:** Business Development, Client Relations, Strategic Planning, Project Management, Team Leadership, Operations Management\n\n**Design & Development:** Human-Centered Design, Service Design, UX/UI Design, Platform Design, Design Thinking, Branding & Marketing Strategy\n\n**Tools & Methods:** Research software (SPSS, NVivo), Design tools (Figma, Adobe Creative Suite), Project Management (Agile, Scrum), Data Analysis\n\nI'm particularly strong in translating complex research insights into actionable business strategies and designing privacy-conscious user experiences."
+            },
+
+            // Experience
+            "experience": {
+                keywords: ["experience", "background", "history", "previous", "worked", "education"],
+                response: "My background uniquely combines business leadership, design innovation, and academic research:\n\n• **Chief Business Officer** at Studio Q Design Inc. - Co-founded and lead business operations, R&D, and client strategy for our human-centered design agency\n\n• **Master's Student in HCI** at Carleton University - Researching privacy and security in design under professors Leah Zhang-Kennedy and Elizabeth Stobert\n\n• **Research Assistant** at University of Waterloo's Safe Interactions Lab - Contributed to multiple privacy and security research projects\n\n• **Alumni** of Global Business and Digital Arts at University of Waterloo - Built strong foundation in business strategy and digital innovation\n\nThroughout my career, I've focused on creating meaningful impact through ethical, user-centered design while building successful business outcomes."
+            },
+
+            // Why good fit
+            "fit": {
+                keywords: ["fit", "hire", "candidate", "why you", "strength", "value", "contribute", "unique"],
+                response: "I bring a unique combination of strengths to any team:\n\n1. **Interdisciplinary Expertise** - I bridge the gap between business strategy, design thinking, and academic research, enabling me to approach problems holistically\n\n2. **Proven Leadership** - As co-founder and CBO of Studio Q, I've successfully built and scaled a design agency while maintaining focus on human-centered outcomes\n\n3. **Privacy & Security Focus** - My Master's research gives me cutting-edge knowledge in privacy-conscious design, increasingly critical in today's digital landscape\n\n4. **Client-Centric Approach** - Extensive experience working directly with clients to understand their unique challenges and deliver tailored solutions\n\n5. **Research-Driven Decision Making** - I combine rigorous academic research methods with practical business insights to drive evidence-based strategies\n\nI'm particularly excited about opportunities where I can leverage these strengths to create ethical, impactful digital experiences."
+            },
+
+            // Startup interest
+            "startup": {
+                keywords: ["startup", "company", "culture", "environment", "team", "agency"],
+                response: "Having co-founded Studio Q Design Inc., I deeply understand the startup ecosystem and thrive in dynamic environments. I'm energized by:\n\n• **Innovation & Impact** - Building solutions that make a real difference in people's lives\n• **Collaborative Culture** - Working with passionate teams where everyone's expertise contributes to success\n• **Agile Methodology** - Rapidly iterating based on user feedback and research insights\n• **Purpose-Driven Work** - Focusing on sustainable and meaningful business outcomes\n\nMy experience building Studio Q from the ground up, combined with my HCI research, positions me well to contribute to companies that value human-centered design, ethical technology, and evidence-based decision making. I'm particularly drawn to organizations addressing privacy, security, and digital wellbeing challenges."
+            },
+
+            // Contact
+            "contact": {
+                keywords: ["contact", "reach", "email", "linkedin", "connect", "touch", "coffee", "chat"],
+                response: "I'd love to connect! As I mentioned, I enjoy connecting with people over coffee, tea, or something colder.\n\n💼 LinkedIn: linkedin.com/in/michaela-valiquette\n🏢 Studio Q Design: studioqdesigns.com\n🎓 Carleton University HCI Program\n📍 Based in Ottawa, ON\n\nFeel free to reach out through LinkedIn or through Studio Q's website. I'm always interested in discussing design, privacy & security, HCI research, or potential collaborations!"
+            },
+
+            // Research interests
+            "research": {
+                keywords: ["research", "hci", "privacy", "security", "master", "thesis", "academic"],
+                response: "My Master's research at Carleton University focuses on privacy and security in design, co-supervised by professors Leah Zhang-Kennedy and Elizabeth Stobert. I'm exploring:\n\n• **Privacy-Conscious Design** - How to create transparent, user-friendly privacy experiences\n• **Security Usability** - Making security features accessible to all users\n• **Interdisciplinary Approaches** - Combining HCI, business, and design perspectives\n• **Ethical Design Practices** - Ensuring technology serves users' best interests\n\nMy research aims to bridge the gap between academic insights and practical industry applications, creating frameworks that help designers build more trustworthy digital experiences. This work directly informs my practice at Studio Q Design."
+            },
+
+            // Default/fallback
+            "default": {
+                response: "That's a great question! While I don't have a specific pre-programmed response for that, I'd encourage you to connect with Michaela directly through LinkedIn (linkedin.com/in/michaela-valiquette) or Studio Q Design for a more detailed discussion. She'd be happy to provide more information about that topic!"
+            }
+        };
+
+        function findBestResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            // Check each response category
+            for (const [key, data] of Object.entries(responses)) {
+                if (key === 'default') continue;
+                
+                // Check if any keywords match
+                for (const keyword of data.keywords) {
+                    if (lowerInput.includes(keyword)) {
+                        return data.response;
+                    }
+                }
+            }
+            
+            // Return default response if no matches
+            return responses.default.response;
+        }
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            if (!isUser) {
+                messageDiv.innerHTML = `
+                    <div class="avatar">🔬</div>
+                    <div class="message-content">${content}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${content}</div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            const messagesContainer = document.getElementById('chatMessages');
+            indicator.style.display = 'flex';
+            messagesContainer.appendChild(indicator);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'none';
+        }
+
+        function askQuestion(question) {
+            document.getElementById('userInput').value = question;
+            handleSubmit(new Event('submit'));
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            const input = document.getElementById('userInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            // Add user message
+            addMessage(question, true);
+            
+            // Clear input
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate thinking time
+            setTimeout(() => {
+                hideTypingIndicator();
+                
+                // Get and add response
+                const response = findBestResponse(question);
+                addMessage(response.replace(/\n/g, '<br>'));
+            }, 1000 + Math.random() * 1000);
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit(e);
+            }
+        });
+    </script>
+</body>
+</html>
